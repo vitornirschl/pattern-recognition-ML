@@ -82,14 +82,14 @@ em que $I$ é a _função indicadora_.
   $
   psi^* = arg min_(psi in cal(C)) P(psi(X) != Y)
   $
-  em que $cal(C)$ é o conjunto de todos classificadores sob consideração.
+  em que $cal(C)$ é o conjunto de todos classificadores Borel-mensuráveis sob consideração.
 ] #sidenote[Note que nada afirmamos sobre a unicidade do classificador. Pode haver mais de um classificador de Bayes - de fato, existem infinitos!]
 
 Observe que, para $Y in {0, 1}$,
 $
   epsilon[psi] = P(psi(X) != Y) = E[abs(psi(X) - Y)] = E[abs(psi(X) - Y)^2]
 $
-ou seja, um classificador de Bayes também é o classificador MMSE (com menor erro quadrático médio) e MAD (com mínimo desvio absoluto).
+ou seja, um classificador de Bayes também é o classificador MMSE (com menor erro quadrático médio) e MAD (com mínimo desvio absoluto) entre os classificadores.
 
 #theorem("O classificador de Bayes")[
   O classificador
@@ -107,7 +107,7 @@ ou seja, um classificador de Bayes também é o classificador MMSE (com menor er
   $
     epsilon[psi] = E[epsilon[psi|X]] = limits(integral)_(x in RR^d) epsilon[psi|X = x] p(x) dif x
   $
-  basta mostrar que $epsilon[psi|X = x] > epsilon[psi^*|X = x] forall x in RR^d, psi in cal(C)$. Usando que $epsilon[psi|X = x] = I_(psi(x) = 0) eta(x) + I_(psi(x) = 1) (1 - eta(x))$, escrevemos, para algum $x in RR^d$,
+  basta mostrar que $epsilon[psi|X = x] >= epsilon[psi^*|X = x] forall x in RR^d, psi in cal(C)$. Usando que $epsilon[psi|X = x] = I_(psi(x) = 0) eta(x) + I_(psi(x) = 1) (1 - eta(x))$, escrevemos, para algum $x in RR^d$,
   $
   epsilon[psi^*|X = x] - epsilon[psi|X = x] = eta(x)(I_(psi^*(x) = 0) - I_(psi(x) = 0)) +\
   + (1 - eta(x))(I_(psi^*(x) = 1) - I_(psi(x) = 1))
@@ -148,7 +148,7 @@ de modo que um classificador de Bayes pode ser determinado comparando, em cada p
 Manipulando um pouco mais essa expressão,
 $
   P(Y = 1)p(x|Y = 1) > P(Y = 0)p(x|Y = 0) <=>\
-<=>ln (p(x|Y = 1))/(p(x|Y = 0)) = ln (P(Y = 0))/(P(Y = 1))
+<=>ln (p(x|Y = 1))/(p(x|Y = 0)) > ln (P(Y = 0))/(P(Y = 1))
 $
 temos que
 $
@@ -165,5 +165,5 @@ com o limite ótimo
 $
 k^* = ln (P(Y = 0))/(P(Y = 1))
 $
-O discriminante ótimo é também conhecida como a função de log-verossimilhança (_log-likelihood_). Nos casos em que $p(x|Y = 1) = 0$ ou $p(x|Y = 1) = 0$, definimos $D^*(x)$ como sendo $-oo$ ou $oo$, respectivamente.
+O discriminante ótimo é também conhecida como o logaritmo da razão de verossimilhanças (_log-likelihood ratio_). Nos casos em que $p(x|Y = 1) = 0$ ou $p(x|Y = 0) = 0$, definimos $D^*(x)$ como sendo $-oo$ ou $oo$, respectivamente.
 
