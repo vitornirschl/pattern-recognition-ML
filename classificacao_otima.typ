@@ -72,13 +72,98 @@ $
 epsilon[psi | X = x] &= P(psi(X) = 0, Y = 1 | X = x) +\
 &+ P(psi(X) = 1, Y = 0 | X = x) = \
 &= I_(psi(x) = 0) P(Y = 1 | X = x) + I_(psi(x) = 1) P(Y = 0 | X = x) =\
-&= I_{psi(x) = 0} eta(x) + I_(psi(x) = 1) (1 - eta(x))
+&= I_(psi(x) = 0) eta(x) + I_(psi(x) = 1) (1 - eta(x))
 $
 em que $I$ é a _função indicadora_.
 
 == Classificadores de Bayes
-Um classificador de Bayes é definido como aquele que minimiza o erro de classificação,
+#definition[
+  Um classificador de Bayes é definido como aquele que minimiza o erro de classificação,
+  $
+  psi^* = arg min_(psi in cal(C)) P(psi(X) != Y)
+  $
+  em que $cal(C)$ é o conjunto de todos classificadores sob consideração.
+] #sidenote[Note que nada afirmamos sobre a unicidade do classificador. Pode haver mais de um classificador de Bayes - de fato, existem infinitos!]
+
+Observe que, para $Y in {0, 1}$,
 $
-psi^* = arg min_(psi in cal(C)) P(psi(X) != Y)
+  epsilon[psi] = P(psi(X) != Y) = E[abs(psi(X) - Y)] = E[abs(psi(X) - Y)^2]
 $
-em que $cal(C)$ é o conjunto de todos classificadores sob consideração.
+ou seja, um classificador de Bayes também é o classificador MMSE (com menor erro quadrático médio) e MAD (com mínimo desvio absoluto).
+
+#theorem("O classificador de Bayes")[
+  O classificador
+  $
+    psi^*(x) = arg max_i P(Y = i | X = x) = cases(
+    1", " & eta(x) > 1/2,
+    0", " & "caso contrário"
+  )
+  $
+  é um classificador de Bayes.
+]<teo:classificador_bayes>
+#proof[
+  Para mostrar que $psi^*$ é um classificador de Bayes, mostraremos que $epsilon[psi] >= epsilon[psi^*] forall psi in cal(C)$.
+  Mas ora, sendo verdade que
+  $
+    epsilon[psi] = E[epsilon[psi|X]] = limits(integral)_(x in RR^d) epsilon[psi|X = x] p(x) dif x
+  $
+  basta mostrar que $epsilon[psi|X = x] > epsilon[psi^*|X = x] forall x in RR^d, psi in cal(C)$. Usando que $epsilon[psi|X = x] = I_(psi(x) = 0) eta(x) + I_(psi(x) = 1) (1 - eta(x))$, escrevemos, para algum $x in RR^d$,
+  $
+  epsilon[psi^*|X = x] - epsilon[psi|X = x] = eta(x)(I_(psi^*(x) = 0) - I_(psi(x) = 0)) +\
+  + (1 - eta(x))(I_(psi^*(x) = 1) - I_(psi(x) = 1))
+  $
+  mas, evidentemente, $I_(psi(x) = 0) = 1 - I_(psi(x) = 1)$, logo
+  $
+    I_(psi^*(x) = 0) - I_(psi(x) = 0) = -(I_(psi^*(x) = 1) - I_(psi(x) = 1))
+  $
+  e, então,
+  $
+  epsilon[psi^*|X = x] - epsilon[psi|X = x] = (2 eta(x) - 1)(I_(psi^*(x) = 0) - I_(psi(x) = 0)) =>\
+  => epsilon[psi^*(x) | X = x] = epsilon[psi|X = x] + (2 eta(x) - 1)(I_(psi^*(x) = 0) - I_(psi(x) = 0))
+  $
+  Aqui, temos duas possibilidades. Se $eta(x) > 1/2$, então $psi^*(x) = 1$ e $I_(psi^*(x) = 0) = 0$, logo o termo à direita será necessariamente não-positivo. Se $eta(x) <= 1/2$, então $psi^*(x) = 0$ e $I_(psi^*(x) = 0) = 1$, logo o termo à direita também será, necessariamente, não-positivo. Portanto, segue que
+  $
+  epsilon[psi^*(x) | X = x] <= epsilon[psi(x) | X = x] thin forall x in RR^d, psi in cal(C)
+  $
+]
+
+Note que o Classificador de Bayes é definido localmente (para cada $x in RR^d$) e, consequentemente, ele minimiza o erro global também. Logo, o classificador de Bayes é o preditor local e global ótimo simultaneamente.
+O limite de decisão aqui é o conjunto ${x in RR^d | eta(x) = 1/2}$. Além disso, no @teo:classificador_bayes, atribuímos o limite de decisão à classe 0, mas sua demonstração mostra que não precisava ser assim - poderia ter sido atribuído à classe 1, ou dividido entre ambas. Todos esses seriam classificadores ótimos.
+Há várias formas de se obter um classificador de Bayes. O classificador do @teo:classificador_bayes é equivalente a
+$
+  psi^*(x) = cases(
+  1", " & eta(x) > 1 - eta(x),
+  0", " & "caso contrário"
+) quad forall x in RR^d
+$
+donde segue que
+$
+  psi^*(x) = cases(
+  1", " & P(Y = 1)p(x|Y = 1) > P(Y = 0)p(x|Y = 0),
+  0", " & "caso contrário"
+) quad forall x in RR^d
+$
+de modo que um classificador de Bayes pode ser determinado comparando, em cada ponto de $RR^d$, as densidades condicionais de classe ponderadas. O limite de decisão ótima é o conjunto de pontos em que essas funções se interseccionam.
+
+Manipulando um pouco mais essa expressão,
+$
+  P(Y = 1)p(x|Y = 1) > P(Y = 0)p(x|Y = 0) <=>\
+<=>ln (p(x|Y = 1))/(p(x|Y = 0)) = ln (P(Y = 0))/(P(Y = 1))
+$
+temos que
+$
+psi^*(x) = cases(
+  1", " & D^* > k^*,
+  0", " & "caso contrário"
+) quad forall x in RR^d
+$
+em que definimos o discriminante ótimo
+$
+D^* = ln (p(x|Y = 1))/(p(x|Y = 0))
+$
+com o limite ótimo
+$
+k^* = ln (P(Y = 0))/(P(Y = 1))
+$
+O discriminante ótimo é também conhecida como a função de log-verossimilhança (_log-likelihood_). Nos casos em que $p(x|Y = 1) = 0$ ou $p(x|Y = 1) = 0$, definimos $D^*(x)$ como sendo $-oo$ ou $oo$, respectivamente.
+
